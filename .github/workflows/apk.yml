@@ -20,7 +20,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y zip unzip autoconf automake libtool libtool-bin pkg-config zlib1g-dev libncurses5-dev cmake libffi-dev libssl-dev
           pip install buildozer "cython<3.1" setuptools
-      - run: buildozer -v android debug
+      - run: |
+          yes | buildozer -v android debug || {
+            SDK=$HOME/.buildozer/android/platform/android-sdk
+            SM=$(find "$SDK" -name sdkmanager -type f | head -n 1)
+            yes | "$SM" --sdk_root="$SDK" --licenses
+            "$SM" --sdk_root="$SDK" "build-tools;34.0.0" "platform-tools"
+            yes | buildozer -v android debug
+          }
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0
